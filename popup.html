@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>地理矩形｜四角座標</title>
+  <link rel="stylesheet" href="popup.css">
+  <script type="module" src="src/popup.js"></script>
+</head>
+<body>
+  <main>
+    <div id="panel-bar" hidden>
+      <strong>地理矩形</strong>
+      <button id="collapse-panel" type="button" aria-label="收合面板" title="收合面板">−</button>
+      <button id="close-panel" type="button" aria-label="關閉面板" title="關閉面板">×</button>
+    </div>
+    <div id="panel-content">
+    <header>
+      <div class="brand-icon" aria-hidden="true">⌗</div>
+      <div><p class="eyebrow">MAP COORDINATES · <span id="app-version" aria-label="擴充功能版本">讀取版本中</span></p><h1>地理矩形</h1></div>
+      <span class="badge">WGS84</span>
+    </header>
+    <p class="intro">設定中心、尺寸與方向，取得四個邊角座標。</p>
+    <form id="rectangle-form" novalidate>
+      <fieldset id="inputs" disabled>
+        <div class="section-heading"><h2>01 <span>中心位置</span></h2>
+          <button id="read-map" class="text-button" type="button">使用地圖中心 ↗</button>
+        </div>
+        <div class="grid two">
+          <label>緯度 Latitude<input id="lat" name="lat" type="number" step="any" min="-85" max="85" placeholder="留空使用地圖中心"></label>
+          <label>經度 Longitude<input id="lon" name="lon" type="number" step="any" min="-180" max="180" placeholder="留空使用地圖中心"></label>
+        </div>
+        <p id="source" class="hint">兩欄留空使用地圖中心；填入兩欄先定位再產生。</p>
+        <div class="section-heading"><h2>02 <span>尺寸與方向</span></h2><span class="hint">公尺 · 真北</span></div>
+        <div class="grid three">
+          <label>長度 L（m）<input id="length" name="length" type="number" step="any" min="1" max="20000" value="2000" required></label>
+          <label>寬度 W（m）<input id="width" name="width" type="number" step="any" min="1" max="20000" value="2000" required></label>
+          <label>方位角（°）<input id="bearing" name="bearing" type="number" step="any" min="0" max="360" value="0" required></label>
+        </div>
+        <p class="hint">0°：長度沿南北向。角度由真北順時針計算。</p>
+        <button id="generate" class="primary" type="submit">產生／更新四角座標</button>
+      </fieldset>
+    </form>
+    <p id="status" role="status" aria-live="polite">初始化中…</p>
+    <button id="drag-mode" class="secondary" type="button" aria-pressed="false" disabled>移動矩形</button>
+    <p id="overlay-status" class="hint" aria-live="polite">產生後會在地圖顯示矩形；必要時切換北向上 2D 視角。</p>
+    <section id="result" aria-labelledby="result-heading" hidden>
+      <div class="preview-card">
+        <div class="section-heading"><h2 id="result-heading">矩形資料</h2><span class="badge light">局部投影</span></div>
+        <p id="summary"></p>
+        <details><summary>展開方向示意</summary>
+        <svg id="preview" viewBox="0 0 420 180" role="img" aria-label="矩形方向示意，非地圖覆蓋層">
+          <path d="M210 14V162 M55 90H365" class="crosshair"/>
+          <text x="390" y="24" class="north">N ↑</text>
+          <polygon id="outline"/>
+          <path id="axis"/>
+          <circle cx="210" cy="90" r="3" class="center-dot"/>
+          <g id="corner-labels"></g>
+        </svg>
+        </details>
+      </div>
+      <div class="section-heading"><h2>03 <span>四角座標</span></h2>
+        <button id="copy-all" class="text-button result-action" type="button" disabled>全部複製</button>
+      </div>
+      <p class="hint coordinate-order">座標順序：緯度、經度 · A → B → C → D</p>
+      <div id="corners" class="coordinates"></div>
+      <div class="grid two exports">
+        <button id="geojson" class="secondary result-action" type="button" disabled>匯出 GeoJSON ↓</button>
+        <button id="kml" class="secondary result-action" type="button" disabled>匯出 KML ↓</button>
+      </div>
+    </section>
+    <div id="manual-copy" hidden>
+      <label for="copy-text">手動複製資料</label>
+      <textarea id="copy-text" readonly rows="5"></textarea>
+    </div>
+    <footer>
+      <button id="restore" class="text-button" type="button" disabled>載入上次結果</button>
+      <p>僅儲存一個矩形於本機。尺寸為中心局部投影尺寸。<br>
+        網址中心可能延遲更新；小數位數不代表底圖定位精度。</p>
+    </footer>
+    </div>
+  </main>
+</body>
+</html>

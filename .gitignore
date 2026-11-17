@@ -1,0 +1,9 @@
+# Playwright / Edge test profile (contains browser state, never commit)
+output/
+.playwright-cli/
+node_modules/
+.DS_Store
+# Packaged artifacts
+*.zip
+*.crx
+*.pem
