@@ -17,10 +17,14 @@
   polygon.setAttribute('stroke', '#168347');
   polygon.setAttribute('stroke-width', '3');
   polygon.setAttribute('stroke-linejoin', 'round');
+  // White halo under the green outline keeps it readable on satellite imagery; never hit-tested.
+  const halo = document.createElementNS(ns, 'polyline');
+  halo.setAttribute('fill', 'none'); halo.setAttribute('stroke', 'white'); halo.setAttribute('stroke-opacity', '0.9');
+  halo.setAttribute('stroke-width', '7'); halo.setAttribute('stroke-linejoin', 'round'); halo.style.pointerEvents = 'none';
   const labels = document.createElementNS(ns, 'g');
   const handles = document.createElementNS(ns, 'g');
   const shape = document.createElementNS(ns, 'g');
-  shape.append(polygon, labels, handles);
+  shape.append(halo, polygon, labels, handles);
   svg.append(shape);
   shadow.append(svg);
   document.documentElement.append(host);
@@ -145,6 +149,7 @@
     svg.setAttribute('width', rect.width); svg.setAttribute('height', rect.height);
     svg.setAttribute('viewBox', `0 0 ${rect.width} ${rect.height}`);
     polygon.setAttribute('points', points.map(p => `${p.x},${p.y}`).join(' '));
+    halo.setAttribute('points', [...points, points[0]].map(p => `${p.x},${p.y}`).join(' '));
     labels.replaceChildren();
     for (const p of points) {
       const dot = document.createElementNS(ns, 'circle');
