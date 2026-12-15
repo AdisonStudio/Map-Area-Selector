@@ -33,7 +33,7 @@ function collect() {
 }
 async function request(type, data = {}) {
   if (!globalThis.chrome?.runtime || boundTabId === null) {
-    throw new Error('請切到 Google Maps，點擊 Edge 工具列的「地理矩形」圖示，在地圖右側開啟面板。獨立工具分頁不會讀取其他分頁。');
+    throw new Error('請切到 Google Maps，點擊 Edge 工具列的「地圖範圍選取」圖示，在地圖右側開啟面板。獨立工具分頁不會讀取其他分頁。');
   }
   const response = await chrome.runtime.sendMessage({ type, tabId: boundTabId, ...data });
   if (!response) throw new Error('地圖操作沒有回應，請重新開啟面板。');

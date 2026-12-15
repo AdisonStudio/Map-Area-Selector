@@ -11,7 +11,7 @@ async function showPanel(tabId, token) {
 const navigation = navigationController(chrome, showPanel);
 
 async function reportError(tabId, error) {
-  console.error('地理矩形操作失敗', error);
+  console.error('地圖範圍選取操作失敗', error);
   try {
     await chrome.action.setBadgeText({ tabId, text: '!' });
     await chrome.action.setBadgeBackgroundColor({ tabId, color: '#a13e20' });
@@ -25,7 +25,7 @@ chrome.action.onClicked.addListener(async tab => {
     mapsUrl(tab.url);
     await navigation.reopen(tab.id);
     await chrome.action.setBadgeText({ tabId: tab.id, text: '' });
-    await chrome.action.setTitle({ tabId: tab.id, title: '開啟地理矩形面板' });
+    await chrome.action.setTitle({ tabId: tab.id, title: '開啟地圖範圍選取面板' });
   } catch (error) {
     if (Number.isInteger(tab.id)) await reportError(tab.id, error);
     else console.error('沒有可用分頁', error);

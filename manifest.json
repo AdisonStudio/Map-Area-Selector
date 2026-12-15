@@ -1,26 +1,62 @@
 {
   "manifest_version": 3,
-  "name": "地理矩形｜四角座標",
-  "version": "1.8.1",
-  "description": "從 Google Maps 網址中心建立 WGS84 地理矩形，複製四角並匯出 KML／GeoJSON。",
-  "permissions": ["activeTab", "scripting", "storage"],
-  "background": { "service_worker": "src/background.js", "type": "module" },
+  "name": "__MSG_extName__",
+  "version": "1.9.0",
+  "description": "__MSG_extDescription__",
+  "default_locale": "en",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
   "action": {
-    "default_title": "在 Google Maps 開啟地理矩形面板"
+    "default_title": "__MSG_actionTitle__",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png"
+    }
   },
   "commands": {
     "_execute_action": {
-      "suggested_key": { "default": "Alt+Shift+M", "mac": "Alt+Shift+M" },
-      "description": "在目前 Google Maps 分頁開啟地理矩形面板"
+      "suggested_key": {
+        "default": "Alt+Shift+M",
+        "mac": "Alt+Shift+M"
+      },
+      "description": "__MSG_commandDescription__"
     }
   },
-  "web_accessible_resources": [{
-    "resources": ["popup.html"],
-    "matches": ["https://*.google.com/*", "https://*.google.com.tw/*", "https://*.google.co.jp/*",
-      "https://*.google.co.uk/*", "https://*.google.com.au/*", "https://*.google.ca/*",
-      "https://*.google.de/*", "https://*.google.fr/*", "https://*.google.co.nz/*",
-      "https://*.google.com.hk/*", "https://*.google.com.sg/*", "https://*.google.co.in/*"]
-  }],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "popup.html"
+      ],
+      "matches": [
+        "https://*.google.com/*",
+        "https://*.google.com.tw/*",
+        "https://*.google.co.jp/*",
+        "https://*.google.co.uk/*",
+        "https://*.google.com.au/*",
+        "https://*.google.ca/*",
+        "https://*.google.de/*",
+        "https://*.google.fr/*",
+        "https://*.google.co.nz/*",
+        "https://*.google.com.hk/*",
+        "https://*.google.com.sg/*",
+        "https://*.google.co.in/*"
+      ]
+    }
+  ],
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'none'; connect-src 'none'"
   }

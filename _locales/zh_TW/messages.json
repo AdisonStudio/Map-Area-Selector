@@ -1,0 +1,6 @@
+{
+  "extName": { "message": "地圖範圍選取｜四角座標" },
+  "extDescription": { "message": "從 Google Maps 網址中心建立 WGS84 地理矩形，複製四角並匯出 KML／GeoJSON。" },
+  "actionTitle": { "message": "在 Google Maps 開啟地圖範圍選取面板" },
+  "commandDescription": { "message": "在目前 Google Maps 分頁開啟地圖範圍選取面板" }
+}

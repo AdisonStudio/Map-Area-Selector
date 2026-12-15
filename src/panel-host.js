@@ -15,7 +15,7 @@ export function mountPanel(panelUrl) {
   const shadow = host.attachShadow({ mode: 'closed' });
   const frame = document.createElement('iframe');
   frame.src = panelUrl;
-  frame.title = '地理矩形座標工具';
+  frame.title = '地圖範圍選取座標工具';
   frame.allow = 'clipboard-write';
   frame.style.cssText = 'display:block;width:100%;height:100%;border:0;border-radius:18px;background:white;' +
     'box-shadow:0 12px 48px #13281b44;';
