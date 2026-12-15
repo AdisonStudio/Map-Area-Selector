@@ -4,6 +4,7 @@ import { STORAGE_KEY, decodeSaved, encodeSaved } from './storage.js';
 import { render, showStatus, copyText, download } from './view.js';
 import { setupPanel } from './panel-controls.js';
 import { resolveInput } from './workflow.js';
+import { parseCoordinatePair } from './coord-paste.js';
 const $ = id => document.getElementById(id);
 const fields = ['lat', 'lon', 'length', 'width', 'bearing'];
 let model = null, saved = null, dirty = true, busy = false;
@@ -150,6 +151,14 @@ $('rectangle-form').addEventListener('submit', generate);
 fields.forEach(key => $(key).addEventListener('input', () => {
   if (key === 'lat' || key === 'lon') $('source').textContent = '兩欄留空：使用當下地圖中心；兩欄填入：先定位，再產生。';
   changed();
+}));
+['lat', 'lon'].forEach(key => $(key).addEventListener('paste', event => {
+  const pair = parseCoordinatePair(event.clipboardData?.getData('text') ?? '');
+  if (!pair) return;
+  event.preventDefault();
+  $('lat').value = String(pair.lat);
+  $('lon').value = String(pair.lon);
+  $('lat').dispatchEvent(new Event('input', { bubbles: true }));
 }));
 $('read-map').addEventListener('click', async () => {
   if (busy) return;

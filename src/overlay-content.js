@@ -33,7 +33,8 @@
   const PAN_THRESHOLD = 5;
   let press = null;
   function syncCursor() {
-    polygon.style.pointerEvents = moveEnabled && !dropping ? 'fill' : 'none';
+    // An Option/Alt drag starts outside move mode, so an active drag also enables hit-testing.
+    polygon.style.pointerEvents = (moveEnabled || drag) && !dropping ? 'fill' : 'none';
     handles.style.pointerEvents = moveEnabled && !dropping ? 'all' : 'none';
     polygon.style.cursor = handles.style.cursor = drag ? 'grabbing' : 'grab';
     polygon.style.touchAction = handles.style.touchAction = 'none';
@@ -182,31 +183,48 @@
   function handleAt(event) {
     return handlePoints.some(h => Math.hypot(event.clientX - origin.x - h.x, event.clientY - origin.y - h.y) <= HANDLE_RADIUS + 3);
   }
+  // Ray-casting point-in-polygon test against the drawn rectangle (screen pixels).
+  function insideShape(event) {
+    if (svg.style.display !== 'block' || lastPoints.length !== 4) return false;
+    const x = event.clientX - origin.x, y = event.clientY - origin.y;
+    let inside = false;
+    for (let i = 0, j = 3; i < 4; j = i++) {
+      const a = lastPoints[i], b = lastPoints[j];
+      if ((a.y > y) !== (b.y > y) && x < (b.x - a.x) * (y - a.y) / (b.y - a.y) + a.x) inside = !inside;
+    }
+    return inside;
+  }
+  function startDrag(event) {
+    const camera = projection.cameraFromUrl(location.href);
+    if (camera.error) return false;
+    // Window capture runs before Google Maps' own listeners, so the map never sees this press.
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    // preventDefault keeps focus in the panel iframe unless we move it explicitly.
+    host.focus({ preventScroll: true });
+    if (handleAt(event)) {
+      const c = centroid(lastPoints);
+      const cx = origin.x + c.x, cy = origin.y + c.y;
+      drag = { kind: 'rotate', id: event.pointerId, cx, cy, url: location.href, bearing: model.input.bearing,
+        start: Math.atan2(event.clientY - cy, event.clientX - cx) };
+    } else {
+      drag = { kind: 'move', id: event.pointerId, x: event.clientX, y: event.clientY,
+        zoom: camera.zoom, url: location.href };
+    }
+    syncCursor();
+    polygon.setPointerCapture(event.pointerId);
+    return true;
+  }
   function down(event) {
     const path = event.composedPath();
+    const ready = event.button === 0 && model && !drag && !dropping;
     if (path.includes(host)) {
-      if (event.button === 0 && moveEnabled && !drag && !dropping) {
-        const camera = projection.cameraFromUrl(location.href);
-        if (camera.error) return;
-        event.preventDefault();
-        event.stopPropagation();
-        // preventDefault keeps focus in the panel iframe unless we move it explicitly.
-        host.focus({ preventScroll: true });
-        if (handleAt(event)) {
-          const c = centroid(lastPoints);
-          const cx = origin.x + c.x, cy = origin.y + c.y;
-          drag = { kind: 'rotate', id: event.pointerId, cx, cy, url: location.href, bearing: model.input.bearing,
-            start: Math.atan2(event.clientY - cy, event.clientX - cx) };
-        } else {
-          drag = { kind: 'move', id: event.pointerId, x: event.clientX, y: event.clientY,
-            zoom: camera.zoom, url: location.href };
-        }
-        polygon.setPointerCapture(event.pointerId);
-        syncCursor();
-      }
+      if (ready && moveEnabled) startDrag(event);
       return;
     }
     if (path.some(e => e.id === 'wgs84-rectangle-panel-host')) return;
+    // Option/Alt + press inside the rectangle drags it without entering move mode.
+    if (ready && event.altKey && insideShape(event) && startDrag(event)) return;
     press = { id: event.pointerId, x: event.clientX, y: event.clientY };
   }
   function pan(event) {

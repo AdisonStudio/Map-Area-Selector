@@ -1,8 +1,8 @@
 # 專案現況與接手事項
 
-更新日期：2026-11-16（Asia/Taipei）
+更新日期：2026-12-15（Asia/Taipei）
 專案：`/Volumes/Code/_Adison/map-rectangle`
-目前 manifest.json／package.json 版本：`1.4.0`。
+目前 manifest.json／package.json 版本：`1.6.0`。
 
 ## 交接結論
 
@@ -13,7 +13,8 @@ v1.4.0：普通點擊隱藏矩形已修正（1.3.1），拖曳旋轉已實作（
 ## 使用者要求與工作限制
 
 - 回覆使用繁體中文，開頭先提供使用者要求的英文改寫。
-- 使用者已明確要求忽略 CodeGraph，不使用 Git；不要初始化索引或建立 Git repository。
+- 使用者已明確要求忽略 CodeGraph；Git 已於 2026-11-17 依使用者要求建立，僅在使用者要求時 commit。
+- 使用者日常 Edge（Default 設定檔）已以「載入解壓縮」安裝本資料夾；改程式後需在 edge://extensions 重新載入。
 - 使用者在意 token 用量：只讀必要檔案或片段，避免反覆整份讀取與大量工具輸出。
 - 寫程式前先閱讀相關檔案；規格若涉及範圍、失敗行為、資料量或冪等性不明，先釐清。
 - 修改後測試實際行為。動態程式檔最多 300 行，靜態檔最多 350 行。
@@ -33,6 +34,16 @@ Microsoft Edge Manifest V3 擴充功能，於 Google Maps 頁面內放置常駐�
 - 儲存鍵為 rectangleV1，保存輸入與 UTC 時間；不保存歷史清單，角點由輸入重算。
 
 ## 已完成的修正
+
+### Option／Alt＋拖曳直接移動（v1.6.0）
+
+不需移動模式；`down()` 以 `altKey`＋`insideShape()` 幾何命中判定，在 window 捕獲階段攔下按壓後呼叫 `startDrag()`。
+使用者曾提議「長按進入拖移」，因地圖已先收到按下事件、放開會被當點擊、大矩形易誤抓而改採此方案。
+
+### 貼上「緯度, 經度」自動拆欄（v1.5.0）
+
+`src/coord-paste.js` 解析成對座標；`src/popup.js` 於緯度／經度欄 `paste` 事件攔截並填入兩欄。
+欄位為 `type=number`，瀏覽器會把含逗號的字串清成空值，所以必須在 paste 事件處理，不能在 input 事件處理。
 
 ### Escape 取消拖曳
 
@@ -93,7 +104,7 @@ Microsoft Edge Manifest V3 擴充功能，於 Google Maps 頁面內放置常駐�
 
 ## 測試狀態與限制
 
-- 最近一次 `npm test`：41 項通過（v1.3.1）。
+- 最近一次 `npm test`：45 項通過（v1.6.0）；瀏覽器回歸 34 項。
 - 核心測試包含 320 組拖曳位移回算及緯度上限。
 - `tests/browser/drag-regression.js`：29 項 Edge 回歸檢查通過（含旋轉 6 項）；將點擊修正撤回時對應案例會失敗。
 - `tests/browser/real-maps-check.js`、`real-rotate-check.js`：真實 Google Maps 檢查腳本，需真人先掛載面板。

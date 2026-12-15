@@ -2,6 +2,26 @@
 
 日期：2026-11-16（Asia/Taipei）
 
+## v1.6.0 Option／Alt 拖曳驗證（2026-12-15）
+
+- `src/overlay-content.js`：平常模式下，`pointerdown` 帶 `altKey` 且落在矩形內（射線法 `insideShape`）時，
+  於 window 捕獲階段 `preventDefault`＋`stopImmediatePropagation` 後開始移動拖曳；拖曳中暫時開啟多邊形命中，
+  結束後恢復點擊穿透。共用 `startDrag()`，與移動模式同一條提交路徑。面板加一行操作提示。
+- `npm test`：45 項通過。
+- `tests/browser/drag-regression.js`：29 → 34 項全部通過。新增：Option 拖曳移動且長寬方位不變、地圖畫布收不到該次
+  pointerdown、拖曳後矩形恢復點擊穿透、矩形外 Option 按壓照常平移、矩形外按壓會到達地圖且不拖曳。
+- 反向確認：停用 Option 分支後，「Option drag in default mode moves the rectangle」失敗。
+- [UNVERIFIED] 真實 Google Maps 是否另有更早註冊的 window 捕獲監聽器搶先處理，需真人掛載面板後實測。
+
+## v1.5.0 貼上座標對拆驗證（2026-12-15）
+
+- 新增 `src/coord-paste.js`（`parseCoordinatePair`）；`popup.js` 在緯度／經度欄 `paste` 時拆開填入兩欄。
+- `npm test`：45 項通過（新增 `tests/coord-paste.test.js` 3 項：完整精度、多種分隔符、拒絕單值／雜訊／超範圍）。
+- Edge 真實貼上（Playwright、系統剪貼簿 + Meta+V、`type=number` 欄位）：貼到緯度欄或經度欄皆填入
+  `25.07536039885344`／`121.55774337171107`；單一數字照常貼入；`hello, world` 不填入任何值。
+- `tests/browser/drag-regression.js`：29 項全部通過。
+- [UNVERIFIED] 未在真實 Google Maps 上的擴充功能面板內手動貼上；面板 iframe 與上述測試頁為同一份 popup.html／popup.js。
+
 ## v1.4.0 拖曳旋轉驗證
 
 - 新增：移動模式下四角外側各一個旋轉把手（`src/overlay-content.js`），拖曳只改方位角，Shift 吸附 15°，

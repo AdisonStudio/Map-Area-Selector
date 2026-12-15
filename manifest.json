@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "地理矩形｜四角座標",
-  "version": "1.4.0",
+  "version": "1.6.0",
   "description": "從 Google Maps 網址中心建立 WGS84 地理矩形，複製四角並匯出 KML／GeoJSON。",
   "permissions": ["activeTab", "scripting", "storage"],
   "background": { "service_worker": "src/background.js", "type": "module" },

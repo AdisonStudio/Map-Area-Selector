@@ -105,6 +105,26 @@ async page => {
   check((await state()).count === 0, 'default mode does not drag');
   await waitVisible(); // the default-mode gesture above was itself a map pan
   let before = await state(), after;
+  await page.waitForFunction(() => !!store.rectangleV1);
+  before = await state();
+  // Option/Alt + drag inside the rectangle moves it without move mode; the map never sees the press.
+  await page.evaluate(() => { window.mapDowns = 0; document.querySelector('canvas').addEventListener('pointerdown', () => mapDowns++); });
+  await page.keyboard.down('Alt');
+  await gesture(30, 0);
+  await page.keyboard.up('Alt');
+  after = await state();
+  check(after.count === 1 && Math.abs(after.input.lat - before.input.lat) < 1e-9 && after.input.lon > before.input.lon &&
+    after.input.length === before.input.length && after.input.bearing === before.input.bearing &&
+    after.coordinates !== before.coordinates, 'Option drag in default mode moves the rectangle', {before: before.input, after: after.input});
+  check(await page.evaluate(() => mapDowns === 0), 'Option drag press never reaches the map');
+  check(!(await page.evaluate(() => testShadow.querySelector('polygon').style.pointerEvents === 'fill')),
+    'Option drag leaves the rectangle click-through afterwards');
+  await page.keyboard.down('Alt');
+  check(await mapPress(50, 30), 'Option press outside the rectangle still pans the map');
+  await page.keyboard.up('Alt');
+  check(await page.evaluate(() => mapDowns === 1) && (await state()).count === 1, 'Option press outside reaches the map, no drag');
+  await waitVisible();
+  before = await state();
   check(!(await mapPress(0, 0)) && (await visible()), 'default mode: map click keeps rectangle visible');
   check(!(await mapPress(2, 1)) && (await visible()), 'sub-threshold jitter keeps rectangle visible');
   check(await mapPress(50, 30), 'real map pan hides rectangle while moving');
