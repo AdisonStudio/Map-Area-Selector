@@ -1,6 +1,6 @@
 # Edge Add-ons 商店資料
 
-## 繁體中文（zh-TW）
+## 繁體中文（zh-TW，僅此語系）
 
 **名稱**：地圖範圍選取｜四角座標
 
@@ -26,36 +26,9 @@
 
 注意：介面為繁體中文。本擴充功能非 Google 官方產品。
 
-## English
-
-**Name**: Map Area Selector
-
-**Short description**
-Define a WGS84 rectangle on Google Maps by center, size and bearing, copy its four corner coordinates, and export KML/GeoJSON.
-
-**Description**
-Quickly define a rectangular area on Google Maps and get precise latitude/longitude for its four corners. Useful for drone flight planning, survey areas, geofences and sharing coordinates.
-
-Features
-• Build a WGS84 rectangle from a center point, length, width (metres) and bearing; lists corners A, B, C and D.
-• Leave the coordinates empty to use the current map center, or enter coordinates to move the map there first.
-• Paste "lat, lon" (e.g. copied from Google Maps) into either field and it splits into both.
-• Live overlay on the map: hold Option (Alt on Windows) and drag to move, drag the corner handles to rotate, hold Shift to snap to 15°.
-• Copy corners individually or all at once, or copy the center point.
-• Export KML and GeoJSON; geometry is split automatically across the antimeridian.
-• Works with the standard map and top-down satellite view.
-• Floating, collapsible panel on the right side of the map; shortcut Alt+Shift+M.
-
-Privacy
-• No network requests, no API key, no data collection.
-• Runs only on the Google Maps tab where you click the icon; settings stay in local browser storage.
-
-Note: the interface is in Traditional Chinese. This extension is not affiliated with Google.
-
 ## 隱私權欄位（Partner Center）
 
-本擴充功能不收集、不傳送任何個人或使用資料。僅使用 chrome.storage 在本機保存最後一次輸入的參數與結果。
-This extension does not collect or transmit any personal or usage data. It only uses chrome.storage to keep the last inputs and result locally.
+本擴充功能不收集、不傳送任何個人或使用資料。僅使用 chrome.storage 在本機保存最後一次輸入的參數與結果，以及換頁時的暫存狀態。
 
 ## 截圖（需自行拍攝，1280×800 或 640×400）
 

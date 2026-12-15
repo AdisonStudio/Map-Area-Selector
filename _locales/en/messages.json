@@ -1,6 +1,0 @@
-{
-  "extName": { "message": "Map Area Selector" },
-  "extDescription": { "message": "Build a WGS84 rectangle from the Google Maps center, copy its four corner coordinates, and export KML/GeoJSON. Interface in Traditional Chinese." },
-  "actionTitle": { "message": "Open the Map Area Selector panel on Google Maps" },
-  "commandDescription": { "message": "Open the Map Area Selector panel on the current Google Maps tab" }
-}
