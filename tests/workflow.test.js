@@ -149,9 +149,22 @@ test('simultaneous completion events mount only once', async () => {
   assert.equal(f.panels.length, 1);
 });
 
+test('satellite view stays satellite: tilted reopens top-down, metre zoom uses tab height', async () => {
+  const f = fixture();
+  f.state.tab.url = 'https://www.google.com/maps/@25.033,121.5654,500a,35y,90t/data=!3m1!1e3';
+  let url = new URL((await f.controller.prepare(7, input)).url);
+  assert.equal(url.searchParams.get('basemap'), 'satellite');
+  f.state.tab = { id: 7, status: 'complete', height: 800, url: 'https://www.google.com/maps/@20,120,864m/data=!3m1!1e3' };
+  url = new URL((await f.controller.prepare(7, input)).url);
+  assert.equal(url.searchParams.get('basemap'), 'satellite');
+  assert.equal(url.searchParams.get('zoom'), '17');
+  f.state.tab.url = 'https://www.google.com/maps/@25.033,121.5654,3458m/data=!3m1!1e3';
+  assert.deepEqual(await f.controller.prepare(7, input), { ready: true, input });
+});
+
 test('unsupported camera switches to roadmap and preserves empty-coordinate mode after resume', async () => {
   const f = fixture();
-  f.state.tab.url = 'https://www.google.com/maps/@25.033,121.5654,3000m';
+  f.state.tab.url = 'https://www.google.com/maps/@25.033,121.5654,3000a,35y,90t';
   const prepared = await f.controller.prepare(7, input, { automatic: true });
   assert.equal(prepared.ready, false);
   assert.equal(new URL(prepared.url).searchParams.get('basemap'), 'roadmap');

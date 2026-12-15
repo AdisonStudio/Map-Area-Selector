@@ -72,7 +72,7 @@ async page => {
   after = await state();
   check(/rotate\(/.test(r.preview) && !after.transform && after.bearing === before.bearing && after.corners === before.corners, 'Escape cancels rotation', { preview: r.preview, bearing: after.bearing });
   await frame.locator('#drag-mode').click(); await page.waitForTimeout(500);
-  check((await overlay()).handles.length === 0 && (await frame.locator('#drag-mode').textContent()).includes('移動矩形'), 'exit move mode removes handles');
+  check((await overlay()).handles.length === 0 && (await frame.locator('#drag-mode').textContent()).includes('轉動矩形'), 'exit move mode removes handles');
   await page.screenshot({ path: shots + 'real-rot-3-final.png' });
   return { version, url: page.url(), log };
 }

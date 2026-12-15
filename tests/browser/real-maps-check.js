@@ -91,7 +91,7 @@ async page => {
   // 4. move mode: click map, then drag immediately
   await frame.locator('#drag-mode').click(); await page.waitForTimeout(500);
   before = await state();
-  check(before.dragBtn.includes('結束移動'), 'move mode entered');
+  check(before.dragBtn.includes('結束轉動'), 'move mode entered');
   await page.mouse.move(mapPt.x, mapPt.y); await page.mouse.down(); await page.waitForTimeout(80); await page.mouse.up();
   const shownAfterClickInMove = await shown();
   let c = await centroid();

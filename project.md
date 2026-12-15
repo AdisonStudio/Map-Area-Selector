@@ -2,7 +2,7 @@
 
 更新日期：2026-12-15（Asia/Taipei）
 專案：`/Volumes/Code/_Adison/map-rectangle`
-目前 manifest.json／package.json 版本：`1.6.0`。
+目前 manifest.json／package.json 版本：`1.8.1`。
 
 ## 交接結論
 
@@ -27,13 +27,22 @@ Microsoft Edge Manifest V3 擴充功能，於 Google Maps 頁面內放置常駐�
 
 - 座標留空時使用所在 Maps 分頁網址中心；指定座標時先導航，再恢復面板並產生結果。
 - SVG 覆蓋層顯示矩形與 A–D 四角；使用網址中心、縮放及畫布範圍估算投影。
-- 按「移動矩形」後可拖曳框內，改變中心；長寬與方位角保持不變。
+- 按「轉動矩形」（v1.8.1 前名「移動矩形」）後可拖曳框內，改變中心；長寬與方位角保持不變。
 - 移動模式下拖曳四角外側把手可旋轉（只改方位角，Shift 吸附 15°，Escape 取消）。
 - 無外部執行期依賴、無建置步驟。Node.js 20 以上可執行 `npm test`。
 - 權限只有 activeTab、scripting、storage；不要為方便測試擴大權限。
 - 儲存鍵為 rectangleV1，保存輸入與 UTC 時間；不保存歷史清單，角點由輸入重算。
 
 ## 已完成的修正
+
+### 複製中心座標（v1.8.0）
+
+結果區 `#center` 列，格式同角點；「全部複製」與匯出不含中心（未改變既有格式）。
+
+### 衛星圖支援（v1.7.0）
+
+衛星網址用 `…,3458m`（畫布高度地面公尺，Google 以 6371010 m 球體計）取代 `z`。`cameraFromUrl(raw, height)` 需畫布高度才得到 zoom；
+背景程序無 DOM，只檢查 `.error`，導航以 `tab.height` 估算。`navigationUrl` 以 `!3m…!1e3` 判斷保留衛星圖。
 
 ### Option／Alt＋拖曳直接移動（v1.6.0）
 
@@ -68,7 +77,7 @@ Microsoft Edge Manifest V3 擴充功能，於 Google Maps 頁面內放置常駐�
 
 `src/overlay-content.js` 的 `down()` 對地圖 pointerdown 只記錄 `press`（指標 id 與座標）；
 新增 `pan()` 監聽 window 捕獲階段 `pointermove`，位移達 `PAN_THRESHOLD`（5 px）才設 `pointerHeld` 並隱藏。
-`up()` 處理 `pointerup`／`pointercancel`／`blur`，一律清除 `press`；平移結束後仍保留 700 ms 封鎖。
+`up()` 處理 `pointerup`／`pointercancel`／`blur`，一律清除 `press`；平移結束後仍保留 700 ms 封鎖；滾輪縮放自 v1.6.1 起為 300 ms（使用者選擇，接受可能短暫跳動）。
 矩形本身的拖曳走 `host` 分支，不經過平移判斷；滾輪暫時隱藏不變。
 `tests/browser/drag-regression.js` 增至 23 項，含單擊、抖動、平移、`pointercancel`、滾輪與「點擊後立即拖曳」。
 
@@ -104,7 +113,7 @@ Microsoft Edge Manifest V3 擴充功能，於 Google Maps 頁面內放置常駐�
 
 ## 測試狀態與限制
 
-- 最近一次 `npm test`：45 項通過（v1.6.0）；瀏覽器回歸 34 項。
+- 最近一次 `npm test`：47 項通過（v1.7.0）；瀏覽器回歸 34 項。
 - 核心測試包含 320 組拖曳位移回算及緯度上限。
 - `tests/browser/drag-regression.js`：29 項 Edge 回歸檢查通過（含旋轉 6 項）；將點擊修正撤回時對應案例會失敗。
 - `tests/browser/real-maps-check.js`、`real-rotate-check.js`：真實 Google Maps 檢查腳本，需真人先掛載面板。

@@ -24,7 +24,7 @@ export function navigationController(api, showPanel) {
     const record = { input, origin, automatic: options.automatic === true, token: crypto.randomUUID(), phase: 'waiting',
       expiresAt: Date.now() + NAVIGATION_TIMEOUT };
     await write(tabId, record);
-    return { ready: false, token: record.token, url: navigationUrl(tab.url, input) };
+    return { ready: false, token: record.token, url: navigationUrl(tab.url, input, tab.height) };
   }
 
   async function move(tabId, prepared) {

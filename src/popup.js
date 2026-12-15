@@ -119,7 +119,7 @@ $('drag-mode').addEventListener('click', async () => {
     const result = await request('rectangle:drag-mode', { enabled });
     if (!result.ok) throw new Error(result.error);
     button.setAttribute('aria-pressed', String(enabled));
-    button.textContent = enabled ? '結束移動（拖曳框內移動、角把手旋轉）' : '移動矩形';
+    button.textContent = enabled ? '結束轉動（角把手旋轉、拖曳框內移動）' : '轉動矩形';
   } catch (error) { showStatus(error.message, 'error'); }
   finally { busy = false; setActions(); }
 });

@@ -31,6 +31,8 @@
   let origin = { x: 0, y: 0 }, lastPoints = [], handlePoints = [];
   // Map press: hide only after the pointer actually travels PAN_THRESHOLD px (a real pan).
   const PAN_THRESHOLD = 5;
+  // Quiet time before redrawing; zoom is shorter at the cost of a possible jump while the URL catches up.
+  const PAN_SETTLE_MS = 700, ZOOM_SETTLE_MS = 300;
   let press = null;
   function syncCursor() {
     // An Option/Alt drag starts outside move mode, so an active drag also enables hit-testing.
@@ -125,8 +127,8 @@
       svg.style.display = 'none';
       return status('地圖移動中，停止操作後更新矩形。');
     }
-    const camera = projection.cameraFromUrl(location.href);
     const rect = bounds();
+    const camera = projection.cameraFromUrl(location.href, rect?.height);
     if (camera.error || !rect) {
       lastView = '';
       svg.style.display = 'none';
@@ -195,8 +197,8 @@
     return inside;
   }
   function startDrag(event) {
-    const camera = projection.cameraFromUrl(location.href);
-    if (camera.error) return false;
+    const camera = projection.cameraFromUrl(location.href, bounds()?.height);
+    if (camera.error || !Number.isFinite(camera.zoom)) return false;
     // Window capture runs before Google Maps' own listeners, so the map never sees this press.
     event.preventDefault();
     event.stopImmediatePropagation();
@@ -239,11 +241,11 @@
     if (press && (event.type !== 'pointerup' || press.id === event.pointerId)) press = null;
     if (!pointerHeld) return;
     pointerHeld = false;
-    blockedUntil = Date.now() + 700;
+    blockedUntil = Date.now() + PAN_SETTLE_MS;
   }
   function wheel(event) {
     if (event.composedPath().some(e => e.id === 'wgs84-rectangle-panel-host')) return;
-    blockedUntil = Date.now() + 700; draw();
+    blockedUntil = Date.now() + ZOOM_SETTLE_MS; draw();
   }
   function tick() {
     try { draw(); }

@@ -5,11 +5,22 @@ import { rectangle } from '../src/geo.js';
 const { cameraFromUrl, projectCorners, shiftCenter } = globalThis.__wgs84ProjectionV1;
 const bounds = { width: 1000, height: 800 };
 
-test('supports fractional 2D zoom and rejects 3D, satellite-height and rotated cameras', () => {
+test('supports fractional 2D zoom and rejects 3D, tilted-satellite and rotated cameras', () => {
   assert.deepEqual(cameraFromUrl('https://www.google.com/maps/@25,121,15.32z'), { lat: 25, lon: 121, zoom: 15.32 });
-  for (const suffix of ['1000m', '3a,75y,90t', '15z,35h,45t']) {
-    assert.ok(cameraFromUrl(`https://www.google.com/maps/@25,121,${suffix}`).error);
+  for (const suffix of ['3a,75y,90t', '15z,35h,45t', '500a,35y,90t/data=!3m1!1e3', '0m', '1000m,90h']) {
+    assert.ok(cameraFromUrl(`https://www.google.com/maps/@25,121,${suffix}`).error, suffix);
   }
+});
+test('satellite metre cameras convert to the zoom Google itself used (real URLs from Edge)', () => {
+  // [lat, metres in URL, canvas height px, zoom requested via api=1]
+  for (const [lat, metres, height, zoom] of [[25.0753, 3458, 800, 15], [25.0753, 2593, 600, 15],
+    [60, 1909, 800, 15], [0, 30541, 800, 12], [25.0753, 864, 800, 17]]) {
+    const camera = cameraFromUrl(`https://www.google.com/maps/@${lat},121.5577,${metres}m/data=!3m1!1e3?entry=ttu`, height);
+    assert.ok(Math.abs(camera.zoom - zoom) < 0.001, `${lat} ${metres}m -> ${camera.zoom}`);
+  }
+  assert.deepEqual(cameraFromUrl('https://www.google.com/maps/@25,121,3458m/data=!3m1!1e3'), { lat: 25, lon: 121, meters: 3458 });
+  assert.throws(() => projectCorners([{ id: 'A', lat: 25, lon: 121 }], { lat: 25, lon: 121, meters: 3458 }, bounds));
+  assert.equal(cameraFromUrl('https://www.google.com/maps/@?api=1&map_action=map&center=25,121&zoom=15&basemap=satellite').zoom, 15);
 });
 test('camera center projects exactly to canvas center and north is up', () => {
   const points = projectCorners([{ id: 'O', lat: 0, lon: 0 }, { id: 'N', lat: 1, lon: 0 }],

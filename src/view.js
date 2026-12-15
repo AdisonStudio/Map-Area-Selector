@@ -4,26 +4,28 @@ export function showStatus(message, kind = 'success') {
   $('status').textContent = message;
   $('status').dataset.kind = kind;
 }
+function coordinateRow(id, name, point, copy) {
+  const row = document.createElement('div');
+  row.className = 'coordinate-row';
+  const label = document.createElement('span');
+  label.className = 'corner-id';
+  label.textContent = id;
+  const coords = document.createElement('code');
+  coords.textContent = coordinateText(point);
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'text-button result-action';
+  button.textContent = '複製';
+  button.setAttribute('aria-label', `複製${name}`);
+  button.addEventListener('click', () => copy(coordinateText(point)));
+  row.append(label, coords, button);
+  return row;
+}
 export function render(model, copy) {
   $('result').hidden = false;
-  $('corners').replaceChildren();
-  for (const p of model.corners) {
-    const row = document.createElement('div');
-    row.className = 'coordinate-row';
-    const label = document.createElement('span');
-    label.className = 'corner-id';
-    label.textContent = p.id;
-    const coords = document.createElement('code');
-    coords.textContent = coordinateText(p);
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'text-button result-action';
-    button.textContent = '複製';
-    button.setAttribute('aria-label', `複製角點 ${p.id}`);
-    button.addEventListener('click', () => copy(coordinateText(p)));
-    row.append(label, coords, button);
-    $('corners').append(row);
-  }
+  // Same "lat, lon" text as the corners; it pastes straight back into the latitude field or Google Maps search.
+  $('center').replaceChildren(coordinateRow('中心', '中心座標', model.input, copy));
+  $('corners').replaceChildren(...model.corners.map(p => coordinateRow(p.id, `角點 ${p.id}`, p, copy)));
   const scale = 56 / Math.max(...model.corners.map(p => Math.max(Math.abs(p.east), Math.abs(p.north))));
   const positions = model.corners.map(p => [210 + p.east * scale, 90 - p.north * scale]);
   $('outline').setAttribute('points', positions.map(p => p.join(',')).join(' '));
